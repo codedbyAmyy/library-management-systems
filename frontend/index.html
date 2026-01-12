@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniLib - University Library</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <!-- AUTH SECTION -->
+    <div id="auth-page" class="auth-page">
+        <div class="auth-card">
+            <h1>📚 UniLib</h1>
+            <p class="subtitle">University Library Management</p>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('login')">Login</button>
+                <button class="tab" onclick="showTab('register')">Register</button>
+            </div>
+
+            <div id="error-msg" class="error hidden"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="login(event)">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="hidden" onsubmit="register(event)">
+                <input type="text" id="reg-name" placeholder="Full Name" required>
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="password" id="reg-password" placeholder="Password" required>
+                <select id="reg-role">
+                    <option value="student">Student</option>
+                    <option value="lecturer">Lecturer</option>
+                </select>
+                <input type="text" id="reg-matric" placeholder="Matric/Staff ID" required>
+                <input type="text" id="reg-dept" placeholder="Department" required>
+                <input type="text" id="reg-level" placeholder="Level/Position" required>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-page" class="app-page hidden">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">📚 UniLib</div>
+            <div class="nav-items">
+                <button class="nav-item active" onclick="showSection('dashboard')">📊 Dashboard</button>
+                <button class="nav-item" onclick="showSection('books')">📚 Books</button>
+                <button id="nav-my-loans" class="nav-item" onclick="showSection('my-loans')">📖 My Loans</button>
+                <button id="nav-reservations" class="nav-item" onclick="showSection('reservations')">🔖
+                    Reservations</button>
+                <div id="admin-nav" class="hidden">
+                    <button class="nav-item" onclick="showSection('all-loans')">📋 All Loans</button>
+                    <button class="nav-item" onclick="showSection('all-reservations')">🔖 All Reservations</button>
+                    <button class="nav-item" onclick="showSection('users')">👥 Users</button>
+                </div>
+            </div>
+            <div class="user-info">
+                <div id="user-name">User</div>
+                <div id="user-role" class="role-badge">Role</div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <main class="content">
+            <!-- Dashboard -->
+            <section id="dashboard" class="section">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <h1 id="welcome-msg">Welcome back!</h1>
+                        <p id="welcome-sub">Here's what's happening in the library today</p>
+                    </div>
+                    <div class="welcome-date" id="current-date"></div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid" id="stats"></div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-row">
+                    <div class="quick-actions-card">
+                        <h3>📌 Quick Actions</h3>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="showSection('books')">
+                                <span class="action-icon">📚</span>
+                                <span>Browse Books</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('my-loans')">
+                                <span class="action-icon">📖</span>
+                                <span>My Loans</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('reservations')">
+                                <span class="action-icon">🔖</span>
+                                <span>Reservations</span>
+                            </button>
+                            <button id="add-book-btn" class="action-btn hidden" onclick="showAddBook()">
+                                <span class="action-icon">➕</span>
+                                <span>Add Book</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- My Activity -->
+                    <div class="activity-card">
+                        <h3>📊 My Activity</h3>
+                        <div id="my-activity"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Books -->
+            <section id="books" class="section hidden">
+                <div class="section-header">
+                    <h2>Book Catalog</h2>
+                    <button id="add-book-btn2" class="btn-primary hidden" onclick="showAddBook()">+ Add Book</button>
+                </div>
+                <input type="text" id="book-search" placeholder="Search books..." onkeyup="searchBooks()">
+                <div id="books-list" class="books-grid"></div>
+            </section>
+
+            <!-- My Loans -->
+            <section id="my-loans" class="section hidden">
+                <h2>My Loans</h2>
+                <div id="my-loans-list"></div>
+            </section>
+
+            <!-- Reservations -->
+            <section id="reservations" class="section hidden">
+                <h2>My Reservations</h2>
+                <div id="reservations-list"></div>
+            </section>
+
+            <!-- All Loans (Admin/Librarian) -->
+            <section id="all-loans" class="section hidden">
+                <h2>📋 Loan Management</h2>
+
+                <!-- Issue Book Form -->
+                <div class="issue-form">
+                    <h3>➕ Issue New Book</h3>
+                    <input type="number" id="issue-user" placeholder="User ID">
+                    <input type="number" id="issue-book" placeholder="Book ID">
+                    <button class="btn-primary" onclick="issueBook()">Issue Book</button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="loans-toolbar">
+                    <input type="text" id="loan-search" placeholder="🔍 Search by book or user name..."
+                        onkeyup="searchLoans()">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterLoans('all')">All</button>
+                        <button class="filter-btn" onclick="filterLoans('active')">Active</button>
+                        <button class="filter-btn" onclick="filterLoans('overdue')">Overdue</button>
+                        <button class="filter-btn" onclick="filterLoans('returned')">Returned</button>
+                        <button class="filter-btn" onclick="filterLoans('fines')">With Fines</button>
+                    </div>
+                </div>
+
+                <!-- Loans List -->
+                <div id="all-loans-list"></div>
+            </section>
+
+            <!-- All Reservations (Admin/Librarian) -->
+            <section id="all-reservations" class="section hidden">
+                <h2>🔖 All Reservations</h2>
+                <p class="section-subtitle">Manage book reservations and notify users when books become available</p>
+                <div id="all-reservations-list"></div>
+            </section>
+
+            <!-- Users (Admin) -->
+            <section id="users" class="section hidden">
+                <h2>Users</h2>
+                <div id="users-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Add New Book</h3>
+            <form onsubmit="addBook(event)">
+                <input type="text" id="book-title" placeholder="Title" required>
+                <input type="text" id="book-author" placeholder="Author" required>
+                <input type="text" id="book-isbn" placeholder="ISBN" required>
+                <select id="book-category">
+                    <option value="textbook">Textbook</option>
+                    <option value="journal">Journal</option>
+                    <option value="thesis">Thesis</option>
+                    <option value="fiction">Fiction</option>
+                    <option value="reference">Reference</option>
+                    <option value="other">Other</option>
+                </select>
+                <input type="number" id="book-copies" placeholder="Copies" value="1" min="1">
+                <input type="text" id="book-shelf" placeholder="Shelf Location">
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Detail Modal -->
+    <div id="book-detail-modal" class="modal hidden">
+        <div class="modal-content" id="book-detail-content">
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div id="edit-book-modal" class="modal hidden">
+        <div class="modal-content" id="edit-book-content">
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
