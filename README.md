@@ -30,8 +30,8 @@ A full-stack library management system built with **FastAPI** (Python) backend a
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/library-management-system.git
-cd library-management-system
+git clone https://github.com/yourusername/library-management-systems.git
+cd library-management-systems
 ```
 
 2. **Create virtual environment**
